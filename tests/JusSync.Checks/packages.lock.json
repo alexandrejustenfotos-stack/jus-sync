@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net8.0": {
+      "jussync.core": {
+        "type": "Project"
+      },
+      "jussync.remote": {
+        "type": "Project",
+        "dependencies": {
+          "JusSync.Core": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

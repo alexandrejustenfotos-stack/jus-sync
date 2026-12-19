@@ -1,0 +1,21 @@
+**/bin/
+**/obj/
+dist/
+.vs/
+
+# Local credentials and build outputs
+.env
+.env.*
+local.properties
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+*.apk
+*.exe
+**/bin/
+**/obj/
+**/.gradle/
+**/output/

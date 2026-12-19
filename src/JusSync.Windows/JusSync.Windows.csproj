@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <AssemblyName>JusSync</AssemblyName>
+    <ApplicationIcon>Assets/JusSync.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="JusSync.Windows.Checks" />
+    <ProjectReference Include="../JusSync.Core/JusSync.Core.csproj" />
+    <ProjectReference Include="../JusSync.Remote/JusSync.Remote.csproj" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+    <Resource Include="Assets/JusSync.ico" />
+    <EmbeddedResource Include="Assets/count-*.wav" />
+  </ItemGroup>
+</Project>

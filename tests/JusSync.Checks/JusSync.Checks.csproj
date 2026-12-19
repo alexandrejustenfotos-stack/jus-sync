@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/JusSync.Core/JusSync.Core.csproj" />
+    <ProjectReference Include="../../src/JusSync.Remote/JusSync.Remote.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/JusSync.Windows/OutputRow.cs" Link="Source/OutputRow.cs" />
+    <None Include="../../src/JusSync.Windows/MainWindow.xaml" Link="Bindings/MainWindow.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/JusSync.Windows/App.xaml" Link="Bindings/App.xaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e131d">
+<title>Jus Sync · Controle</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/control.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>JUS<span> SYNC</span></h1></div>
+    <div id="connection" class="connection" role="status">Conectando</div>
+  </header>
+  <section id="pairUi" class="panel" hidden>
+    <h2>Parear celular</h2>
+    <p id="pairHint">Digite o PIN de seis dígitos exibido no notebook.</p>
+    <form id="pairForm">
+      <label for="pin">PIN</label>
+      <input id="pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      <label for="phone">Nome deste celular</label>
+      <input id="phone" name="phone" maxlength="32" placeholder="Meu celular" autocomplete="off">
+      <button class="primary" type="submit">Parear</button>
+    </form>
+    <p id="pairError" class="error" role="alert"></p>
+  </section>
+  <section id="controls" hidden>
+    <section class="intro">
+      <p class="muted" id="host"></p>
+      <h2>Saídas de áudio</h2>
+      <p id="summary" class="muted"></p>
+      <p id="status" class="status-line" role="status"></p>
+    </section>
+    <p id="commandError" class="error panel feedback" role="alert" hidden></p>
+    <section id="transport" class="actions transport" aria-label="Reprodução" hidden>
+      <button class="primary" id="start">Iniciar áudio</button>
+      <button class="stop" id="stop">Parar áudio</button>
+    </section>
+    <div id="priority" class="panel priority" hidden>
+      <label for="mode">Como tocar</label>
+      <select id="mode">
+        <option value="together">Tocar juntas · TV + Alexa</option>
+        <option value="tvPicture">Priorizar a imagem da TV</option>
+        <option value="bluetooth">Priorizar Bluetooth</option>
+        <option value="lowLatency">Menor atraso</option>
+      </select>
+      <p id="priorityHint" class="muted" hidden>As outras saídas ficam em espera. Selecione “Tocar juntas” para voltar a ouvir as duas.</p>
+    </div>
+    <section class="actions calibration" aria-label="Teste de sincronização">
+      <button id="calibrate">Calibrar</button>
+      <button id="click">Tocar teste de clique</button>
+    </section>
+    <section id="guide" class="panel guide" hidden>
+      <h2>Ajuste a sincronia</h2>
+      <ol>
+        <li>Escute as duas saídas do lugar onde você costuma ficar.</li>
+        <li>Atrase a saída que toca primeiro. Comece em passos de 25 ms e refine com 5 ms, 1 ms ou 0,25 ms.</li>
+        <li>Quando ouvir um clique só, encerre para salvar o ajuste.</li>
+      </ol>
+      <button class="primary" id="finish">Encerrar e salvar</button>
+    </section>
+    <p id="empty" class="muted" hidden>Selecione a dupla HDMI + Bluetooth ou adicione uma saída reconhecida no notebook.</p>
+    <div id="outputs"></div>
+    <details id="devices" class="panel settings" hidden open>
+      <summary>Gerenciar saídas</summary>
+      <div class="actions">
+        <button id="selectPair">Selecionar HDMI + Bluetooth</button>
+        <button id="refresh">Atualizar dispositivos</button>
+      </div>
+      <label for="candidates">Saídas disponíveis no notebook</label>
+      <div class="devicePicker"><select id="candidates"></select><button id="addOutput">Adicionar</button></div>
+      <p class="muted">Se a Alexa sumir da lista, reconecte-a pelo Bluetooth do notebook e atualize.</p>
+    </details>
+    <details id="inputs" class="panel settings" hidden>
+      <summary>Entrada de áudio</summary>
+      <label for="inputMode">Modo de captura</label>
+      <select id="inputMode">
+        <option value="virtualAudio">Cabo de áudio virtual (VB-CABLE)</option>
+        <option value="loopback">Loopback de uma saída</option>
+      </select>
+      <label for="source">Origem</label>
+      <select id="source"></select>
+      <p id="inputHint" class="muted" hidden>Pare o áudio para trocar a origem.</p>
+    </details>
+    <section class="actions" aria-label="Ações">
+      <button id="save">Salvar perfil</button>
+      <button id="legacyStop" class="stop" hidden>Parar áudio</button>
+    </section>
+    <div class="profilePicker">
+      <label for="profiles">Carregar perfil</label>
+      <select id="profiles"><option value="">Escolha um perfil</option></select>
+    </div>
+    <p id="version" class="muted version"></p>
+  </section>
+  <dialog id="profileDialog">
+    <form id="profileForm">
+      <h2>Salvar perfil</h2>
+      <label for="profileName">Nome do perfil</label>
+      <input id="profileName" maxlength="50" placeholder="TV Sala + Alexa" required>
+      <div class="actions"><button id="cancelProfile" type="button">Cancelar</button><button class="primary" type="submit">Salvar</button></div>
+    </form>
+  </dialog>
+</main>
+<template id="output">
+  <article class="panel output">
+    <div class="outputHeader">
+      <div class="device"><span class="kind"></span><h3></h3></div>
+      <span class="deviceStatus"></span>
+    </div>
+    <fieldset class="delayPanel" aria-label="Ajuste de atraso">
+      <div class="readout"><span>Atraso aplicado</span><strong class="delayValue"></strong></div>
+      <input class="delay" type="range" min="0" max="2000" step="0.01" aria-label="Atraso em milissegundos">
+      <div class="timing">
+        <div class="timingGroup">
+          <span class="caption" aria-hidden="true">Passo do ajuste</span>
+          <div class="steps">
+            <button type="button" data-direction="-1" aria-label="Diminuir atraso">−</button>
+            <select class="step" aria-label="Passo do ajuste">
+              <option value="0.1">0,1 ms</option>
+              <option value="0.25">0,25 ms</option>
+              <option value="0.5">0,5 ms</option>
+              <option value="1">1 ms</option>
+              <option value="5">5 ms</option>
+              <option value="10">10 ms</option>
+              <option value="25" selected>25 ms</option>
+              <option value="50">50 ms</option>
+              <option value="100">100 ms</option>
+            </select>
+            <button type="button" data-direction="1" aria-label="Aumentar atraso">+</button>
+          </div>
+        </div>
+        <form class="delayForm">
+          <label class="timingGroup"><span class="caption">Valor em ms</span>
+            <input class="delayEntry" type="text" inputmode="decimal" aria-label="Valor exato em milissegundos"
+                   maxlength="10" autocomplete="off" spellcheck="false" required>
+          </label>
+          <button type="submit">Aplicar</button>
+        </form>
+      </div>
+      <p class="delayError error" role="alert" hidden></p>
+    </fieldset>
+    <div class="mix"><label>Volume <span class="volumeValue"></span><input class="volume" type="range" min="0" max="100"></label>
+      <button class="mute" aria-pressed="false">Mutar</button></div>
+    <meter class="meter" min="0" max="1" value="0" aria-label="Nível de áudio"></meter>
+    <button class="remove" type="button" hidden>Remover saída</button>
+  </article>
+</template>
+</body>
+</html>
